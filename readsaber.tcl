@@ -485,12 +485,19 @@ proc readsaber_job {args} {
 			# read annotation sizes
 			set f [gzopen $annotationfile]
 			unset -nocomplain minsizea
+			gets $f line
 			while 1 {
-				if {[gets $f name] == -1} break
-				set name [lindex [string range $name 1 end] 0]
-				set seq [gets $f]
+				set name [lindex [string range $line 1 end] 0]
+				set seq {}
+				while 1 {
+					set r [gets $f line]
+					if {$r == -1} break
+					if {[string index $line 0] eq ">"} break
+					append seq $line
+				}
 				set size [string length $seq]
 				set minsizea($name) [expr {int($completeness*$size/100.0)}]
+				if {$r == -1} break
 			}
 			gzclose $f
 
