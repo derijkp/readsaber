@@ -248,7 +248,7 @@ proc todo2annots {todo seqpos refminsize ignoreN minsizeaVar} {
 # ---------------------------
 proc readsaber_job {args} {
 	upvar job_logdir job_logdir
-	set cmdline [clean_cmdline cg readsaber {*}$args]
+	set cmdline [clean_cmdline [get ::cg_source_file readsaber] {*}$args]
 	set refseqs {}
 	set refseqannots {}
 	set keepintermediate 0
@@ -315,7 +315,7 @@ proc readsaber_job {args} {
 	set root [file root [gzroot [file tail $result]]]
 	set resultdir [file dir $result]
 	job_logfile [file dir $result]/readsaber-[file tail $result] [file dir $result] $cmdline \
-		{*}[versions genomecomb samtools dbdir zstd os]
+		readsaber $readsaberversion {*}[versions genomecomb minimap2 samtools zstd os]
 
 	set method $alimethod ; set alipreset {}
 	regexp {(^[^_]+)_(.*)$} $alimethod temp alimethod alipreset
@@ -463,7 +463,7 @@ proc readsaber_job {args} {
 				cg cat -m 1 {*}$toadd \
 					| cg select -s {rname rstart -rend} | cg zst > $concat.temp.zst
 			} else {
-				cg select -overwrite 1 -s {rname rstart -rend} $workdir/$root-$tail.annot.ali.tsv.zst $concat.temp.zst
+				cg select -overwrite 1 -s {rname rstart -rend} [lindex $toadd 0] $concat.temp.zst
 			}
 			file rename -force $concat.temp.zst $concat
 		}

@@ -16,6 +16,7 @@ set testdir [file dir $script]
 set readsaberdir [file dir $testdir]
 
 puts "Using as testdir: $testdir"
+puts "Using readsaber (which readsaber): [exec which readsaber]"
 
 source $testdir/tools.tcl
 
