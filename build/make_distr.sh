@@ -35,7 +35,7 @@ if {[file tail $scriptdir] eq "build"} {
 # parse arguments
 # ---------------
 
-set version 0.1.0
+set version 0.2.0
 
 set dest ""
 set genomecomb ""
@@ -57,7 +57,7 @@ if {$dest eq ""} {
 	set dest $::env(HOME)/build/readsaber-$version-$arch
 }
 if {$genomecomb eq ""} {
-	set genomecomb [file dir $dest]/genomecomb-0.112.0-$arch
+	set genomecomb [file dir $dest]/genomecomb-0.115.0-$arch
 }
 if {![file exists $genomecomb]} {
 	error "genomecomb binary directory ($genomecomb) not found"
@@ -73,7 +73,41 @@ if {[file exists $dest]} {
 	file delete -force $dest.old
 	file rename $dest $dest.old
 }
-file copy $genomecomb $dest
+set builddir [file dir $genomecomb]
+mkdir $dest
+foreach file [dirglob $genomecomb *] {
+	if {$file in {extra whitelists}} continue
+	puts "Copying $file"
+	file copy -force $genomecomb/$file $dest
+}
+
+# add extras
+puts "Put dirR in extras"
+mkdir $dest/extras
+file copy $builddir/dirR-4.2.1-linux-x86_64 $dest/extra
+mklink $dest/extra/dirR-4.2.1-linux-x86_64/bin/R $dest/extra/dirR
+mklink $dest/extra/dirR-4.2.1-linux-x86_64/bin/R $dest/extra/dirR-4.2.1
+mklink $dest/extra/dirR-4.2.1-linux-x86_64/bin/Rscript $dest/extra/dirRscript-4.2.1
+mklink $dest/extra/dirR-4.2.1-linux-x86_64/bin/Rscript $dest/extra/dirRscript
+puts "Put minimap2 in extras"
+file copy $builddir/minimap2-2.31-linux-x86_64 $dest/extra
+mklink $dest/extra/minimap2-2.31-linux-x86_64/minimap2 $dest/extra/minimap2
+mklink $dest/extra/minimap2-2.31-linux-x86_64/minimap2 $dest/extra/minimap2-2.31
+puts "Put bwa in extras"
+file copy $builddir/bwa-0.7.19-linux-x86_64 $dest/extra
+mklink $dest/extra/bwa-0.7.19-linux-x86_64 $dest/extra/bwa
+mklink $dest/extra/bwa-0.7.19-linux-x86_64 $dest/extra/bwa-0.7.19
+
+# Install readsaber files
+puts "Installing readsaber files"
 cd $appdir
+file delete -force $dest/annotations $dest/help
 file copy -force readsaber readsaber.tcl readsaber_makerefdir readsaber_makerefdir.tcl README.md annotations help $dest
 file copy -force {*}[glob bin/*] $dest/bin
+
+cd $dest/bin
+exec wget https://github.com/eclarke/komplexity/releases/download/v0.3.6/kz-v0.3.6-linux.zip
+exec unzip kz-v0.3.6-linux.zip
+file delete kz-v0.3.6-linux.zip
+
+puts "Made $dest"

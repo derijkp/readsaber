@@ -248,6 +248,7 @@ proc todo2annots {todo seqpos refminsize ignoreN minsizeaVar} {
 # ---------------------------
 proc readsaber_job {args} {
 	upvar job_logdir job_logdir
+	set readsaberversion 0.2.0
 	set cmdline [clean_cmdline [get ::cg_source_file readsaber] {*}$args]
 	set refseqs {}
 	set refseqannots {}
@@ -286,7 +287,7 @@ proc readsaber_job {args} {
 		-simplify_trim {set simplify_trim $value}
 		-threads {set threads $value}
 		-version - -V {
-			puts "v0.1.0"
+			puts $readsaberversion
 			exit 0
 		}
 	} {annotationfile result fastq} 3 ... {
