@@ -59,21 +59,19 @@ Example/test run
 As an example/test, the following code shows you how to download an example data set and run readsaber on it:
 ```
 # download and unpack test data
-wget https://github.com/derijkp/readsaber/releases/download/v0.2.0/readsaber_test.tar.gz
+wget https://github.com/derijkp/readsaber/releases/download/v0.1.0/readsaber_test.tar.gz
 tar xvzf readsaber_test.tar.gz
 
 cd readsaber_test
 
-# make refdir; This test data is human, but to limit space, we only use a part of chromosome 17 as the genome reference.
-readsaber_makerefdir g17 hg38-chr17-200000-220000.fa
-# because we use just a fraction of the genome reference (hg38-chr17-200000-220000.fa), 
-# most reads will not have an annotated transcripts (just N)
-# When run with a full genome reference, most reads would show a transcript
+# This test data is human, but to limit space, we only use a part of chromosome 17 as the genome reference.
+# given in hg38-chr17-200000-220000.fa
+# the element annotation database is in the fasta file annotations_ontr10x.fa 
 
 # Run readsaber
 readsaber -v 2 -d 6 \
 	-addsequences 1 \
-	-refseq g17 \
+	-refseq hg38-chr17-200000-220000.fa \
 	-refseqannot transcript \
 	annotations_ontr10x.fa \
 	result.tsv.zst \
@@ -91,10 +89,10 @@ xviewer *.png
 Reference data
 --------------
 A readsaber analysis can use a reference genome, with different types of indexes and supporting
-files. These must be provided in a reference directory.
-
+files. These can be provided in a reference directory.
 You can use the included command readsaber_makerefdir to make a reference
-directory starting from a fasta.
+directory starting from a fasta file.
+
 ```
 readsaber_makerefdir refdir genomesequence.fasta
 ```
@@ -106,13 +104,14 @@ the genomecomb website for a number of species (or created new) as
 described in the [genomecomb installation
 documentation](https://derijkp.github.io/genomecomb/install.html). 
 
-When downloadinga reference, be sure to also download and install the matching minimap2 indexes, e.g.
+When downloading a reference, be sure to also download and install the matching minimap2 indexes, e.g.
 ```
 wget https://genomecomb.bioinf.be/download/refdb_hg38-0.110.0.tar.gz
 tar xvzf refdb_hg38-0.110.0.tar.gz
 wget https://genomecomb.bioinf.be/download/refdb_hg38-minimap2-0.110.0.tar.gz
 tar xvzf refdb_hg38-minimap2-0.110.0.tar.gz
 ```
+
 ### bwa indexes
 By default readsaber_makerefdir will only create an ont minimap2 index for the genome.
 If you want to analyze short read data data, the appropriate index can be added by giving the 
@@ -122,6 +121,9 @@ option '-bwaindex 1' to readsaber_makerefdir
 By default readsaber_makerefdir will only create an ont minimap2 index for the genome.
 If you want to analyze PacBio data, the appropriate index can be added by giving the 
 option '-pacbioindex 1' to readsaber_makerefdir
+
+You can also provide the reference as just the fasta file. 
+In this case readsaber will make the needed indexes next to the fasta file.
 
 Running readsaber
 -----------------
@@ -324,12 +326,11 @@ The use of this application is governed by the GPL (license.txt).
 How to contact me
 -----------------
 
-Peter De Rijk
-VIB - UAntwerp Center for Molecular Neurology, Neuromics Support Facility - Bioinformatics
-University of Antwerp
-Universiteitsplein 1
+Peter De Rijk  
+VIB - UAntwerp Center for Molecular Neurology, Neuromics Support Facility - Bioinformatics  
+University of Antwerp  
+Universiteitsplein 1  
 B-2610 Antwerpen, Belgium
 
-tel.: +32-03-265.10.40
 E-mail: Peter.DeRijk@uantwerpen.vib.be
 
